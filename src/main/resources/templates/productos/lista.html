@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragments/layout :: head('Productos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo"><span class="icono-titulo"><i class="bi bi-box-seam-fill"></i></span>Catálogo de productos</h1>
+            <p class="subtitulo">Administre el inventario y exporte la información en el formato que necesite.</p>
+        </div>
+        <div class="acciones-rapidas">
+            <span class="d-contents" sec:authorize="hasRole('ADMIN')">
+                <a class="btn btn-dark btn-sm" th:href="@{/productos/nuevo}" data-bs-toggle="tooltip" title="Registrar un nuevo producto"><i class="bi bi-plus-circle"></i>Nuevo producto</a>
+                <a class="btn btn-outline-dark btn-sm" th:href="@{/productos/lote}" data-bs-toggle="tooltip" title="Cargar varios productos en una sola operación"><i class="bi bi-cloud-arrow-up"></i>Carga masiva</a>
+            </span>
+            <a class="btn btn-outline-dark btn-sm" th:href="@{/reportes/csv}" data-bs-toggle="tooltip" title="Exportar el catálogo a CSV"><i class="bi bi-filetype-csv"></i>CSV</a>
+            <a class="btn btn-outline-dark btn-sm" th:href="@{/reportes/excel}" data-bs-toggle="tooltip" title="Exportar el catálogo a Excel"><i class="bi bi-file-earmark-excel"></i>Excel</a>
+            <a class="btn btn-outline-dark btn-sm" th:href="@{/reportes/pdf}" data-bs-toggle="tooltip" title="Generar el reporte PDF de inventario" target="_blank"><i class="bi bi-file-earmark-pdf"></i>PDF</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${mensaje}"><i class="bi bi-check-circle-fill me-1"></i><span th:text="${mensaje}">Mensaje</span></div>
+    <div class="alert alert-danger" th:if="${error}"><i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="${error}">Error</span></div>
+
+    <div class="barra-busqueda">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="search" class="form-control" id="filtro-productos" autocomplete="off"
+                   placeholder="Filtrar por nombre, marca o categoría..." aria-label="Filtrar productos"
+                   data-filtro-tabla="#tabla-productos" data-filtro-aviso="#sin-resultados-productos"/>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle tabla-numerica" id="tabla-productos">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Marca</th>
+                <th>Categoría</th>
+                <th class="num">Precio unitario</th>
+                <th class="num">Cantidad</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${pagina.content}">
+                <td class="id-chip" th:text="${p.id}">1</td>
+                <td class="fw-semibold" th:text="${p.nombre}">Producto</td>
+                <td th:text="${p.marca}">Marca</td>
+                <td><span class="pill pill-cat" th:text="${p.categoria}">Categoría</span></td>
+                <td class="num precio"><span class="moneda">S/</span> <span th:text="${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                <td class="num">
+                    <span class="pill" th:classappend="${p.cantidad ge 60} ? 'pill-stock-ok' : 'pill-stock-low'" th:text="${p.cantidad}">0</span>
+                </td>
+                <td class="text-nowrap">
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/productos/{id}(id=${p.id})}" data-bs-toggle="tooltip" title="Ver ficha completa del producto"><i class="bi bi-eye"></i>Ver</a>
+                    <form class="d-inline" sec:authorize="hasRole('ADMIN')" method="post"
+                          th:action="@{/productos/{id}/eliminar(id=${p.id})}"
+                          onsubmit="return confirm('¿Eliminar este producto?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="Eliminar producto del catálogo"><i class="bi bi-trash"></i>Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${pagina.empty}" data-sin-datos="true">
+                <td colspan="7" class="text-center text-muted py-5"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No hay productos registrados.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="sin-resultados" id="sin-resultados-productos" hidden="hidden"><i class="bi bi-search"></i>Ningún producto coincide con el filtro.</div>
+
+    <nav aria-label="Paginación de productos" class="mt-4" th:if="${pagina.totalPages > 1}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${pagina.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/productos(page=${pagina.number - 1})}"><i class="bi bi-chevron-left"></i> Anterior</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+                th:classappend="${i == pagina.number} ? 'active'">
+                <a class="page-link" th:href="@{/productos(page=${i})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${pagina.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/productos(page=${pagina.number + 1})}">Siguiente <i class="bi bi-chevron-right"></i></a>
+            </li>
+        </ul>
+    </nav>
+    <p class="text-center text-muted small mt-2">
+        Página <span th:text="${pagina.number + 1}">1</span> de
+        <span th:text="${pagina.totalPages == 0 ? 1 : pagina.totalPages}">1</span>
+        · <span th:text="${pagina.totalElements}">0</span> producto(s)
+    </p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/filtro-tabla.js}"></script>
+</body>
+</html>

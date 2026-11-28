@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Pedidos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo"><span class="icono-titulo"><i class="bi bi-receipt"></i></span>Pedidos</h1>
+            <p class="subtitulo">Pedidos corporativos de clientes con el detalle de productos solicitados.</p>
+        </div>
+        <div class="acciones-rapidas">
+            <a class="btn btn-dark btn-sm" th:href="@{/pedidos/nuevo}" data-bs-toggle="tooltip" title="Registrar un nuevo pedido de cliente"><i class="bi bi-cart-plus"></i>Nuevo pedido</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${mensaje}"><i class="bi bi-check-circle-fill me-1"></i><span th:text="${mensaje}">Mensaje</span></div>
+
+    <div class="barra-busqueda">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="search" class="form-control" id="filtro-pedidos" autocomplete="off"
+                   placeholder="Filtrar por cliente o producto..." aria-label="Filtrar pedidos"
+                   data-filtro-tabla="#tabla-pedidos" data-filtro-aviso="#sin-resultados-pedidos"/>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle" id="tabla-pedidos">
+            <thead>
+            <tr>
+                <th style="width: 100px;">N.º</th>
+                <th>Cliente</th>
+                <th>Detalle</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${pedidos}">
+                <td><span class="pedido-numero">#<span th:text="${p.id}">1</span></span></td>
+                <td class="fw-semibold"><i class="bi bi-building me-2 text-sky"></i><span th:text="${p.cliente}">Cliente</span></td>
+                <td>
+                    <ul class="list-unstyled mb-0 d-flex flex-wrap gap-2">
+                        <li th:each="d : ${p.detalles}">
+                            <span class="pill pill-cantidad">
+                                <i class="bi bi-box"></i>
+                                <span th:text="${d.producto}">Producto</span>
+                                <span class="badge badge-sky" th:text="'x ' + ${d.cantidad}">x 1</span>
+                            </span>
+                        </li>
+                    </ul>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(pedidos)}" data-sin-datos="true">
+                <td colspan="3" class="text-center text-muted py-5"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Aún no hay pedidos registrados.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="sin-resultados" id="sin-resultados-pedidos" hidden="hidden"><i class="bi bi-search"></i>Ningún pedido coincide con el filtro.</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/filtro-tabla.js}"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragments/layout :: head('Detalle del producto')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo"><span class="icono-titulo"><i class="bi bi-box-seam-fill"></i></span>Ficha de producto</h1>
+            <p class="subtitulo">Información completa y valorización del inventario.</p>
+        </div>
+        <div class="acciones-rapidas">
+            <a class="btn btn-outline-dark btn-sm" th:href="@{/productos}"><i class="bi bi-arrow-left"></i>Volver al catálogo</a>
+        </div>
+    </div>
+
+    <div class="card mx-auto" style="max-width: 680px;">
+        <div class="card-header-andes">
+            <i class="bi bi-tag-fill"></i>
+            <h1>Detalle del producto N.º <span th:text="${producto.id}">1</span></h1>
+        </div>
+        <div class="card-body p-4">
+            <dl class="row mb-0 detalle-lista">
+                <dt class="col-sm-4">Nombre</dt>
+                <dd class="col-sm-8" th:text="${producto.nombre}">Nombre</dd>
+                <dt class="col-sm-4">Marca</dt>
+                <dd class="col-sm-8" th:text="${producto.marca}">Marca</dd>
+                <dt class="col-sm-4">Categoría</dt>
+                <dd class="col-sm-8"><span class="pill pill-cat" th:text="${producto.categoria}">Categoría</span></dd>
+                <dt class="col-sm-4">Precio</dt>
+                <dd class="col-sm-8 precio">S/ <span th:text="${#numbers.formatDecimal(producto.precio, 1, 'COMMA', 2, 'POINT')}">0.00</span></dd>
+                <dt class="col-sm-4">Cantidad</dt>
+                <dd class="col-sm-8"><span class="pill" th:classappend="${producto.cantidad ge 60} ? 'pill-stock-ok' : 'pill-stock-low'" th:text="${producto.cantidad}">0</span></dd>
+                <dt class="col-sm-4">Valor en inventario</dt>
+                <dd class="col-sm-8 precio">S/ <span th:text="${#numbers.formatDecimal(producto.precio * producto.cantidad, 1, 'COMMA', 2, 'POINT')}">0.00</span></dd>
+            </dl>
+        </div>
+        <div class="card-footer d-flex gap-2 p-3">
+            <a class="btn btn-secondary btn-sm" th:href="@{/productos}"><i class="bi bi-arrow-left"></i>Volver al catálogo</a>
+            <form sec:authorize="hasRole('ADMIN')" method="post"
+                  th:action="@{/productos/{id}/eliminar(id=${producto.id})}"
+                  onsubmit="return confirm('¿Eliminar este producto?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i>Eliminar</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

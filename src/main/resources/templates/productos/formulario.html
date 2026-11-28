@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Nuevo producto')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo"><span class="icono-titulo"><i class="bi bi-plus-circle-fill"></i></span>Nuevo producto</h1>
+            <p class="subtitulo">Registre un producto en el catálogo de Andes Fresh.</p>
+        </div>
+    </div>
+
+    <div class="card mx-auto" style="max-width: 680px;">
+        <div class="card-header-andes">
+            <i class="bi bi-box-seam-fill"></i>
+            <h1>Datos del producto</h1>
+        </div>
+        <div class="card-body p-4">
+            <div class="alert alert-danger" th:if="${error}"><i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="${error}">Error</span></div>
+
+            <form th:action="@{/productos/guardar}" th:object="${producto}" method="post">
+                <div class="mb-3">
+                    <label for="nombre" class="form-label">Nombre</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                        <input type="text" class="form-control" th:field="*{nombre}" maxlength="80" required="required"/>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="marca" class="form-label">Marca</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-award"></i></span>
+                            <input type="text" class="form-control" th:field="*{marca}" maxlength="60"/>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="categoria" class="form-label">Categoría</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-collection"></i></span>
+                            <input type="text" class="form-control" th:field="*{categoria}" maxlength="60"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="precio" class="form-label">Precio (S/)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">S/</span>
+                            <input type="number" class="form-control" th:field="*{precio}" step="0.01" min="0.01"
+                                   required="required"/>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="cantidad" class="form-label">Cantidad</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-boxes"></i></span>
+                            <input type="number" class="form-control" th:field="*{cantidad}" step="1" min="0"
+                                   required="required"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 pt-2">
+                    <button type="submit" class="btn btn-dark"><i class="bi bi-check2-circle"></i>Guardar</button>
+                    <a class="btn btn-secondary" th:href="@{/productos}"><i class="bi bi-x-circle"></i>Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

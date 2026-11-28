@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Resumen por categoría')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo"><span class="icono-titulo"><i class="bi bi-pie-chart-fill"></i></span>Resumen del inventario</h1>
+            <p class="subtitulo">Valorización del inventario agrupada por categoría.</p>
+        </div>
+    </div>
+
+    <div class="table-responsive" style="max-width: 760px;">
+        <table class="table align-middle tabla-numerica">
+            <thead>
+            <tr>
+                <th>Categoría</th>
+                <th class="num">N.º de productos</th>
+                <th class="num">Valor del inventario (S/)</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${resumen}">
+                <td><span class="pill pill-cat" th:text="${r.categoria}">Categoría</span></td>
+                <td class="num" th:text="${r.total}">0</td>
+                <td class="num precio" th:text="${#numbers.formatDecimal(r.valor, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(resumen)}">
+                <td colspan="3" class="text-center text-muted py-5">No hay datos para resumir.</td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr class="fila-total">
+                <td colspan="2" class="num"><i class="bi bi-calculator me-1"></i>Valor total del inventario</td>
+                <td class="num" th:text="${#numbers.formatDecimal(valorTotal, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

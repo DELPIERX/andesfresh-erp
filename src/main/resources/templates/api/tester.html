@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Gateway B2B / API REST')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido" id="api-root" th:attr="data-base=@{/api/productos}" data-base="/api/productos">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo titulo-largo"><span class="icono-titulo"><i class="bi bi-diagram-3-fill"></i></span>Gateway B2B / API REST</h1>
+            <p class="subtitulo">Interoperabilidad del ERP con clientes retail, operadores logísticos y sistemas externos: sincronice el catálogo de productos en tiempo real mediante servicios REST (<code>JSON</code> / <code>XML</code>). Verifique cada endpoint de <code>/api/productos</code> antes de habilitarlo a un cliente.</p>
+        </div>
+        <div class="acciones-rapidas">
+            <button type="button" class="btn btn-dark btn-sm" data-accion="secuencia"><i class="bi bi-collection-play"></i>Ejecutar flujo de sincronización</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" data-accion="limpiar"><i class="bi bi-eraser"></i>Limpiar consola</button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Endpoints -->
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header-andes"><i class="bi bi-plug-fill"></i><h1>Endpoints de sincronización</h1></div>
+                <div class="card-body p-3">
+                    <div class="api-req">
+                        <span class="verbo verbo-get">GET</span>
+                        <div class="api-req-info"><code>/api/productos</code><small>Lista en JSON · esperado <strong>200 OK</strong></small></div>
+                        <button type="button" class="btn btn-dark btn-sm" data-accion="listar"><i class="bi bi-play-fill"></i>Ejecutar</button>
+                    </div>
+                    <div class="api-req">
+                        <span class="verbo verbo-get">GET</span>
+                        <div class="api-req-info"><code>/api/productos/xml</code><small>Lista en XML · esperado <strong>200 OK</strong></small></div>
+                        <button type="button" class="btn btn-dark btn-sm" data-accion="xml"><i class="bi bi-play-fill"></i>Ejecutar</button>
+                    </div>
+                    <div class="api-req">
+                        <span class="verbo verbo-get">GET</span>
+                        <div class="api-req-info"><code>/api/productos/99</code><small>Id inexistente · esperado <strong>404 Not Found</strong></small></div>
+                        <button type="button" class="btn btn-dark btn-sm" data-accion="noexiste"><i class="bi bi-play-fill"></i>Ejecutar</button>
+                    </div>
+                    <div class="api-req">
+                        <span class="verbo verbo-post">POST</span>
+                        <div class="api-req-info"><code>/api/productos</code><small>Crea un producto de prueba · esperado <strong>201 Created</strong></small></div>
+                        <button type="button" class="btn btn-dark btn-sm" data-accion="crear"><i class="bi bi-play-fill"></i>Ejecutar</button>
+                    </div>
+                    <div class="api-req">
+                        <span class="verbo verbo-delete">DELETE</span>
+                        <div class="api-req-info"><code>/api/productos/<span id="delete-id">{último id}</span></code><small>Elimina el último creado · esperado <strong>204 No Content</strong></small></div>
+                        <button type="button" class="btn btn-dark btn-sm" id="btn-delete" data-accion="eliminar" disabled="disabled"><i class="bi bi-play-fill"></i>Ejecutar</button>
+                    </div>
+                    <p class="small text-muted mb-0 mt-3"><i class="bi bi-info-circle me-1"></i>El botón DELETE se habilita después de crear un producto con POST.</p>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body p-3">
+                    <h2 class="h6 mb-3"><i class="bi bi-clock-history text-sky me-2"></i>Historial de la sesión</h2>
+                    <ul class="historial" id="historial"><li class="vacio">Aún no hay llamadas.</li></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Consola -->
+        <div class="col-lg-7">
+            <div class="consola">
+                <div class="consola-barra">
+                    <span class="punto p1"></span><span class="punto p2"></span><span class="punto p3"></span>
+                    <span class="consola-titulo">Respuesta del servidor</span>
+                </div>
+                <div class="consola-estado">
+                    <span class="estado-chip estado-espera" id="estado">En espera</span>
+                    <span class="meta"><i class="bi bi-stopwatch me-1"></i><span id="tiempo">—</span></span>
+                    <span class="meta"><i class="bi bi-file-earmark-code me-1"></i><span id="ctype">—</span></span>
+                </div>
+                <div class="consola-peticion" id="peticion">Seleccione un endpoint y pulse «Ejecutar».</div>
+                <pre class="consola-cuerpo" id="cuerpo">// La respuesta aparecerá aquí</pre>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+(function () {
+    'use strict';
+
+    var BASE = document.getElementById('api-root').getAttribute('data-base');
+    var ultimoId = null;
+    var TEXTOS = {200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request',
+                  401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found',
+                  405: 'Method Not Allowed', 415: 'Unsupported Media Type', 500: 'Internal Server Error'};
+
+    function $(id) { return document.getElementById(id); }
+
+    function esc(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function resaltarJson(txt) {
+        var re = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+        return esc(txt).replace(re, function (m, str, dosPuntos, kw) {
+            if (str) {
+                return dosPuntos ? '<span class="j-key">' + str + '</span>' + dosPuntos
+                                 : '<span class="j-str">' + str + '</span>';
+            }
+            if (kw) { return '<span class="j-kw">' + m + '</span>'; }
+            return '<span class="j-num">' + m + '</span>';
+        });
+    }
+
+    function embellecerXml(xml) {
+        var salida = [];
+        var nivel = 0;
+        xml.replace(/>\s*</g, '>\n<').split('\n').forEach(function (linea) {
+            if (/^<\//.test(linea)) { nivel = Math.max(nivel - 1, 0); }
+            salida.push(new Array(nivel + 1).join('  ') + linea);
+            if (/^<[A-Za-z]/.test(linea) && !/\/>$/.test(linea) && !/<\/[^>]+>$/.test(linea)) { nivel++; }
+        });
+        return salida.join('\n');
+    }
+
+    function resaltarXml(xml) {
+        return esc(embellecerXml(xml)).replace(/(&lt;\/?)([\w:.-]+)/g, '$1<span class="x-tag">$2</span>');
+    }
+
+    function formatear(tipo, texto) {
+        if (!texto) { return '<span class="vacio">(sin contenido)</span>'; }
+        if (tipo.indexOf('json') !== -1) {
+            try { return resaltarJson(JSON.stringify(JSON.parse(texto), null, 2)); }
+            catch (e) { return esc(texto); }
+        }
+        if (tipo.indexOf('xml') !== -1) { return resaltarXml(texto); }
+        return esc(texto);
+    }
+
+    function claseEstado(codigo) {
+        if (codigo >= 500) { return 'estado-error'; }
+        if (codigo >= 400) { return 'estado-aviso'; }
+        return 'estado-ok';
+    }
+
+    function agregarHistorial(metodo, ruta, codigo) {
+        var lista = $('historial');
+        var vacio = lista.querySelector('.vacio');
+        if (vacio) { lista.removeChild(vacio); }
+        var li = document.createElement('li');
+        li.innerHTML = '<span class="verbo-mini">' + metodo + '</span><code>' + esc(ruta) + '</code>' +
+                       '<span class="estado-chip ' + claseEstado(codigo) + '">' + codigo + '</span>';
+        lista.insertBefore(li, lista.firstChild);
+        while (lista.children.length > 8) { lista.removeChild(lista.lastChild); }
+    }
+
+    function pintarError(metodo, ruta, mensaje) {
+        var chip = $('estado');
+        chip.className = 'estado-chip estado-error';
+        chip.textContent = 'Error de red';
+        $('tiempo').textContent = '—';
+        $('ctype').textContent = '—';
+        $('cuerpo').innerHTML = esc(mensaje);
+        agregarHistorial(metodo, ruta, 'ERR');
+    }
+
+    function ejecutar(metodo, ruta, cuerpo, aceptar) {
+        var opciones = {method: metodo, headers: {'Accept': aceptar || 'application/json'}};
+        var resumen = metodo + ' ' + ruta;
+        if (cuerpo !== undefined) {
+            opciones.headers['Content-Type'] = 'application/json';
+            opciones.body = JSON.stringify(cuerpo);
+            resumen += '\n' + JSON.stringify(cuerpo);
+        }
+        $('peticion').textContent = resumen;
+        $('estado').className = 'estado-chip estado-espera';
+        $('estado').textContent = 'Enviando…';
+
+        var inicio = performance.now();
+        return fetch(ruta, opciones).then(function (resp) {
+            var ms = Math.round(performance.now() - inicio);
+            return resp.text().then(function (texto) {
+                var tipo = resp.headers.get('Content-Type') || '';
+                var chip = $('estado');
+                chip.className = 'estado-chip ' + claseEstado(resp.status);
+                chip.textContent = resp.status + ' ' + (TEXTOS[resp.status] || resp.statusText || '');
+                $('tiempo').textContent = ms + ' ms';
+                $('ctype').textContent = tipo || 'sin Content-Type';
+                $('cuerpo').innerHTML = formatear(tipo, texto);
+                agregarHistorial(metodo, ruta, resp.status);
+                return {status: resp.status, texto: texto};
+            });
+        }).catch(function (err) {
+            pintarError(metodo, ruta, 'No se pudo completar la solicitud: ' + err.message);
+            return {status: 0, texto: ''};
+        });
+    }
+
+    function fijarUltimoId(id) {
+        ultimoId = id;
+        var boton = $('btn-delete');
+        boton.disabled = (id === null);
+        $('delete-id').textContent = (id === null) ? '{último id}' : id;
+    }
+
+    var acciones = {
+        listar: function () { return ejecutar('GET', BASE); },
+        xml: function () { return ejecutar('GET', BASE + '/xml', undefined, 'application/xml'); },
+        noexiste: function () { return ejecutar('GET', BASE + '/99'); },
+        crear: function () {
+            var producto = {
+                nombre: 'Producto de integración B2B ' + new Date().toLocaleTimeString('es-PE'),
+                marca: 'Andes Fresh',
+                categoria: 'Integración',
+                precio: 12.5,
+                cantidad: 100
+            };
+            return ejecutar('POST', BASE, producto).then(function (r) {
+                if (r.status === 201) {
+                    try { fijarUltimoId(JSON.parse(r.texto).id); } catch (e) { /* sin id */ }
+                }
+                return r;
+            });
+        },
+        eliminar: function () {
+            if (ultimoId === null) { return Promise.resolve(); }
+            return ejecutar('DELETE', BASE + '/' + ultimoId).then(function (r) {
+                if (r.status === 204) { fijarUltimoId(null); }
+                return r;
+            });
+        },
+        limpiar: function () {
+            $('estado').className = 'estado-chip estado-espera';
+            $('estado').textContent = 'En espera';
+            $('tiempo').textContent = '—';
+            $('ctype').textContent = '—';
+            $('peticion').textContent = 'Seleccione un endpoint y pulse «Ejecutar».';
+            $('cuerpo').textContent = '// La respuesta aparecerá aquí';
+            return Promise.resolve();
+        },
+        secuencia: function () {
+            var pasos = ['listar', 'xml', 'noexiste', 'crear', 'eliminar'];
+            var cadena = Promise.resolve();
+            pasos.forEach(function (paso) {
+                cadena = cadena.then(function () { return acciones[paso](); })
+                               .then(function () { return new Promise(function (ok) { setTimeout(ok, 1200); }); });
+            });
+            return cadena;
+        }
+    };
+
+    document.getElementById('api-root').addEventListener('click', function (evento) {
+        var boton = evento.target.closest('button[data-accion]');
+        if (!boton || boton.disabled) { return; }
+        var accion = acciones[boton.getAttribute('data-accion')];
+        if (accion) { accion(); }
+    });
+})();
+</script>
+</body>
+</html>

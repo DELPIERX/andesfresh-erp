@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="card estado-pagina estado-403">
+        <div class="card-body">
+            <div class="estado-icono"><i class="bi bi-shield-fill-exclamation"></i></div>
+            <div class="estado-codigo mb-2">Error 403</div>
+            <h1 class="h3">Acceso denegado (403)</h1>
+            <p class="text-muted mb-4">No tiene permisos para acceder a este recurso.</p>
+            <a class="btn btn-dark" th:href="@{/inicio}"><i class="bi bi-house-door-fill"></i>Volver al inicio</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
