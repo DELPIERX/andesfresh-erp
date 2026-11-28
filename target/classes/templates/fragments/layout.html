@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${titulo} + ' · Andes Fresh'">Andes Fresh</title>
+    <!-- Favicon SVG inline: emblema de Andes Fresh en la pestaña del navegador -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%20width=%2264%22%20height=%2264%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%228%22%20y1=%224%22%20x2=%2256%22%20y2=%2262%22%20gradientUnits=%22userSpaceOnUse%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%2338bdf8%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230284c7%22/%3E%3C/linearGradient%3E%3CclipPath%20id=%22c%22%3E%3Ccircle%20cx=%2232%22%20cy=%2232%22%20r=%2228%22/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle%20cx=%2232%22%20cy=%2232%22%20r=%2231%22%20fill=%22url(%23g)%22/%3E%3Cg%20clip-path=%22url(%23c)%22%3E%3Cpath%20d=%22M0%2052%20L20%2027%20L28%2038%20L37%2022%20L64%2052%20Z%22%20fill=%22%23fff%22%20fill-opacity=%22.5%22/%3E%3Cpath%20d=%22M2%2062%20L24%2033%20L32%2045%20L41%2032%20L64%2062%20Z%22%20fill=%22%23fff%22/%3E%3C/g%3E%3Cpath%20d=%22M20%2026%20C17.6%2016%2025%209.6%2035%2010.4%20C36%2020.4%2029.6%2026.4%2020%2026%20Z%22%20fill=%22%23fff%22/%3E%3Cpath%20d=%22M21%2025%20C24%2020%2028%2016%2032.5%2012.6%22%20fill=%22none%22%20stroke=%22%230284c7%22%20stroke-width=%221.5%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+</head>
+<body>
+
+<!-- Logotipo vectorial Andes Fresh: emblema circular con montañas andinas y hoja fresca.
+     Dimensiones explícitas (width/height) para que nunca se deforme. Uso: ~{fragments/layout :: logo(44)} -->
+<span th:fragment="logo(px)" class="af-logo" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 64 64"
+         th:attr="width=${px},height=${px}" focusable="false">
+        <defs>
+            <linearGradient id="afGrad" x1="8" y1="4" x2="56" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#38bdf8"/>
+                <stop offset="1" stop-color="#0284c7"/>
+            </linearGradient>
+            <clipPath id="afClip"><circle cx="32" cy="32" r="25.6"/></clipPath>
+        </defs>
+        <circle cx="32" cy="32" r="30" fill="url(#afGrad)"/>
+        <circle cx="32" cy="32" r="27.2" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.5"/>
+        <g clip-path="url(#afClip)">
+            <path d="M2 52 L20 27 L28 38 L37 22 L62 52 Z" fill="#ffffff" fill-opacity=".5"/>
+            <path d="M4 60 L24 33 L32 45 L41 32 L62 60 Z" fill="#ffffff"/>
+        </g>
+        <path d="M20 26 C17.6 16 25 9.6 35 10.4 C36 20.4 29.6 26.4 20 26 Z" fill="#ffffff"/>
+        <path d="M21 25 C24 20 28 16 32.5 12.6" fill="none" stroke="#0284c7" stroke-width="1.3" stroke-linecap="round"/>
+    </svg>
+</span>
+
+<!-- Barra de navegación ejecutiva: las opciones de ADMIN siguen protegidas por sec:authorize -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark navbar-andes">
+    <div class="container">
+        <a class="navbar-brand brand-lockup" th:href="@{/inicio}" aria-label="Andes Fresh S.A.C. · Ir al inicio">
+            <span th:replace="~{fragments/layout :: logo(44)}"></span>
+            <span class="brand-text">
+                <span class="brand-name">Andes<span class="brand-name-fresh">Fresh</span></span>
+                <span class="brand-sub">Agroexportación &amp; Distribución</span>
+            </span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                aria-expanded="false" aria-label="Mostrar menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav nav-principal me-auto mb-2 mb-lg-0 ms-lg-4" sec:authorize="isAuthenticated()">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/inicio}"><i class="bi bi-grid-1x2-fill"></i>Inicio</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false"><i class="bi bi-box-seam-fill"></i>Productos</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/productos}"><i class="bi bi-list-ul"></i>Catálogo</a></li>
+                        <li sec:authorize="hasRole('ADMIN')"><hr class="dropdown-divider"/></li>
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a class="dropdown-item" th:href="@{/productos/nuevo}"><i class="bi bi-plus-circle"></i>Nuevo</a>
+                        </li>
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a class="dropdown-item" th:href="@{/productos/lote}"><i class="bi bi-cloud-arrow-up"></i>Carga masiva</a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false"><i class="bi bi-people-fill"></i>Empleados</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/empleados}"><i class="bi bi-person-lines-fill"></i>Ver empleados</a></li>
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a class="dropdown-item" th:href="@{/empleados/nuevo}"><i class="bi bi-person-plus-fill"></i>Nuevo</a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false"><i class="bi bi-receipt"></i>Pedidos</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/pedidos}"><i class="bi bi-card-list"></i>Pedidos</a></li>
+                        <li><a class="dropdown-item" th:href="@{/pedidos/nuevo}"><i class="bi bi-cart-plus"></i>Nuevo pedido</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false"><i class="bi bi-search"></i>Consultas</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/consultas/productos}"><i class="bi bi-funnel"></i>Por marca y categoría</a></li>
+                        <li><a class="dropdown-item" th:href="@{/consultas/resumen}"><i class="bi bi-pie-chart"></i>Resumen</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false"><i class="bi bi-file-earmark-bar-graph-fill"></i>Reportes</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/reportes/csv}"><i class="bi bi-filetype-csv"></i>Catálogo CSV</a></li>
+                        <li><a class="dropdown-item" th:href="@{/reportes/excel}"><i class="bi bi-file-earmark-excel"></i>Catálogo Excel</a></li>
+                        <li><a class="dropdown-item" th:href="@{/reportes/pdf}" target="_blank"><i class="bi bi-file-earmark-pdf"></i>Catálogo PDF</a></li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li><a class="dropdown-item" th:href="@{/reportes/empleados/excel}"><i class="bi bi-people"></i>Planilla Excel</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false"><i class="bi bi-diagram-3-fill"></i>Gateway B2B</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/api/productos}" target="_blank"><i class="bi bi-filetype-json"></i>Catálogo JSON</a></li>
+                        <li><a class="dropdown-item" th:href="@{/api/productos/xml}" target="_blank"><i class="bi bi-filetype-xml"></i>Catálogo XML</a></li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li><a class="dropdown-item" th:href="@{/api-tester}"><i class="bi bi-diagram-3"></i>Gateway B2B / API REST</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/usuarios}"><i class="bi bi-shield-lock-fill"></i>Usuarios</a>
+                </li>
+            </ul>
+
+            <!-- Perfil corporativo y cambio de cuenta -->
+            <div class="ms-auto dropdown perfil-dropdown" sec:authorize="isAuthenticated()">
+                <button class="perfil-toggle" type="button" id="menuPerfil" data-bs-toggle="dropdown"
+                        data-bs-auto-close="true" aria-expanded="false" aria-label="Menú de perfil">
+                    <span class="avatar-perfil" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name, 0, 1))}">A</span>
+                    <span class="perfil-datos">
+                        <strong class="perfil-nombre" sec:authentication="name">usuario</strong>
+                        <span class="badge badge-rol badge-rol-admin" sec:authorize="hasRole('ADMIN')">ADMINISTRADOR</span>
+                        <span class="badge badge-rol badge-rol-vendedor" sec:authorize="!hasRole('ADMIN')">EJECUTIVO DE VENTAS</span>
+                    </span>
+                    <i class="bi bi-chevron-down perfil-flecha"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end perfil-menu" aria-labelledby="menuPerfil">
+                    <div class="perfil-cabecera">
+                        <span class="avatar-perfil avatar-perfil-lg" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name, 0, 1))}">A</span>
+                        <div>
+                            <div class="perfil-cab-nombre" sec:authentication="name">usuario</div>
+                            <div class="perfil-cab-rol" sec:authorize="hasRole('ADMIN')">Administrador del sistema</div>
+                            <div class="perfil-cab-rol" sec:authorize="!hasRole('ADMIN')">Ejecutivo de Ventas</div>
+                            <div class="perfil-cab-sesion"><i class="bi bi-shield-lock-fill"></i>Sesión segura activa</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <form th:action="@{/logout(switch=true)}" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item"><i class="bi bi-arrow-left-right"></i>Cambiar de cuenta / rol</button>
+                    </form>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item item-salir"><i class="bi bi-box-arrow-right"></i>Cerrar sesión</button>
+                    </form>
+                </div>
+            </div>
+            <div class="ms-auto d-flex align-items-center gap-2" sec:authorize="!isAuthenticated()">
+                <a class="btn btn-logout" th:href="@{/login}"><i class="bi bi-box-arrow-in-right"></i>Ingresar</a>
+                <a class="btn btn-light btn-sm" th:href="@{/registro}"><i class="bi bi-person-plus"></i>Registrarse</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Modal: Política de Privacidad (Ley N.° 29733) -->
+<div th:fragment="modalPrivacidad" class="modal fade" id="modalPrivacidad" tabindex="-1" aria-labelledby="tituloPrivacidad" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content modal-privacidad">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="tituloPrivacidad"><i class="bi bi-shield-check me-2"></i>Política de Privacidad · Ley N.° 29733</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <h3>Titular del banco de datos personales</h3>
+                <p><strong>Andes Fresh S.A.C.</strong> (RUC 20608491523), con domicilio en Av. Néstor Gambetta 4820, Callao – Lima, Perú,
+                   es titular del banco de datos personales que alimenta este sistema ERP, conforme a la Ley N.° 29733,
+                   Ley de Protección de Datos Personales, y su Reglamento (D.S. N.° 003-2013-JUS).</p>
+                <h3>Finalidad del tratamiento</h3>
+                <ul>
+                    <li><strong>Comercial:</strong> gestión de clientes, pedidos, facturación, despacho y atención posventa.</li>
+                    <li><strong>Laboral:</strong> administración de personal, planillas y obligaciones laborales y tributarias.</li>
+                    <li><strong>Seguridad:</strong> control de acceso, trazabilidad y prevención de uso no autorizado del sistema.</li>
+                </ul>
+                <h3>Seguridad de la información</h3>
+                <p>Las contraseñas se almacenan cifradas con <strong>BCrypt</strong> (nunca en texto plano), el acceso está controlado por
+                   roles y las sesiones son monitoreadas bajo política ISO/IEC 27001.</p>
+                <h3>Derechos ARCO</h3>
+                <p>Usted puede ejercer sus derechos de <strong>Acceso, Rectificación, Cancelación y Oposición</strong> escribiendo a
+                   <a href="mailto:erp@andesfresh.com.pe">erp@andesfresh.com.pe</a>, adjuntando copia de su documento de identidad y
+                   precisando el derecho que desea ejercer. También puede acudir a la Autoridad Nacional de Protección de Datos Personales.</p>
+                <h3>Transferencia y conservación</h3>
+                <p>Sus datos no se transfieren a terceros salvo obligación legal o requerimiento de autoridad competente, y se conservan
+                   solo durante el tiempo necesario para las finalidades descritas.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark btn-sm" data-bs-dismiss="modal"><i class="bi bi-check2"></i>Entendido</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer corporativo -->
+<footer th:fragment="footer" class="footer-andes">
+    <div class="container footer-corp">
+        <div class="footer-datos">
+            <strong>Andes Fresh S.A.C.</strong>
+            <span>RUC: 20608491523</span>
+            <span>Av. Néstor Gambetta 4820, Callao – Lima, Perú</span>
+            <span>Central: (01) 514-8920</span>
+            <span><a href="mailto:erp@andesfresh.com.pe">erp@andesfresh.com.pe</a></span>
+        </div>
+        <div class="footer-copy">© 2026 Andes Fresh S.A.C. — ERP Comercial y Logístico v4.2 | Cumplimiento Ley N.° 29733</div>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            new bootstrap.Tooltip(el, {trigger: 'hover focus'});
+        });
+    </script>
+</th:block>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Nuevo pedido')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo"><span class="icono-titulo"><i class="bi bi-cart-plus-fill"></i></span>Nuevo pedido</h1>
+            <p class="subtitulo">Registre el cliente y agregue las líneas de detalle necesarias.</p>
+        </div>
+    </div>
+
+    <div class="alert alert-danger" th:if="${error}"><i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="${error}">Error</span></div>
+
+    <form th:action="@{/pedidos/guardar}" th:object="${pedido}" method="post">
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <div style="max-width: 520px;">
+                    <label for="cliente" class="form-label">Cliente</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-building"></i></span>
+                        <input type="text" class="form-control" th:field="*{cliente}" maxlength="120" required="required"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="h5 mb-3"><i class="bi bi-list-check text-sky me-2"></i>Detalle del pedido</h2>
+        <datalist id="lista-productos">
+            <option th:each="n : ${nombresProductos}" th:value="${n}"></option>
+        </datalist>
+
+        <div class="table-responsive mb-3">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th style="width: 60px;">#</th>
+                    <th>Producto</th>
+                    <th style="width: 180px;">Cantidad</th>
+                    <th style="width: 130px;"></th>
+                </tr>
+                </thead>
+                <tbody id="detalles-cuerpo">
+                <tr class="fila-detalle" th:each="d, fila : *{detalles}">
+                    <td class="num-fila" th:text="${fila.index + 1}">1</td>
+                    <td><input type="text" class="form-control" list="lista-productos" maxlength="80"
+                               placeholder="Busque o escriba un producto"
+                               th:field="*{detalles[__${fila.index}__].producto}"/></td>
+                    <td><input type="number" class="form-control" min="1" step="1"
+                               th:field="*{detalles[__${fila.index}__].cantidad}"/></td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-outline-danger btn-sm btn-quitar"><i class="bi bi-trash"></i>Quitar</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="btn-agregar" class="btn btn-outline-dark"><i class="bi bi-plus-circle"></i>Agregar fila</button>
+            <button type="submit" class="btn btn-dark"><i class="bi bi-check2-circle"></i>Guardar pedido</button>
+            <a class="btn btn-secondary" th:href="@{/pedidos}"><i class="bi bi-x-circle"></i>Cancelar</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/pedido.js}"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <section class="hero-banner">
+        <span class="hero-pill"><i class="bi bi-stars"></i>Panel ejecutivo</span>
+        <h1>Bienvenido, <span sec:authentication="name">usuario</span></h1>
+        <p>Gestión comercial y logística de Andes Fresh S.A.C.</p>
+        <i class="bi bi-leaf-fill hero-icon"></i>
+    </section>
+
+    <div class="alert alert-success mb-4" th:if="${mensaje}"><i class="bi bi-check-circle-fill me-2"></i><span th:text="${mensaje}">Mensaje</span></div>
+    <div class="alert alert-danger mb-4" th:if="${error}"><i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}">Error</span></div>
+
+    <!-- KPIs dinámicos -->
+    <div class="row g-4 mb-5">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100 tarjeta-inicio kpi-1">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="kpi-icon"><i class="bi bi-box-seam-fill"></i></span>
+                        <span class="kpi-valor" th:text="${totalProductos}">0</span>
+                    </div>
+                    <h2 class="h6 mb-1">Catálogo</h2>
+                    <p class="kpi-etiqueta mb-0">productos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100 tarjeta-inicio kpi-2">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="kpi-icon"><i class="bi bi-cash-coin"></i></span>
+                        <span class="kpi-valor kpi-valor-sm">S/ <span th:text="${#numbers.formatDecimal(valorInventario, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                    </div>
+                    <h2 class="h6 mb-1">Inventario</h2>
+                    <p class="kpi-etiqueta mb-0">valorizado</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100 tarjeta-inicio kpi-3">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="kpi-icon"><i class="bi bi-people-fill"></i></span>
+                        <span class="kpi-valor" th:text="${totalEmpleados}">0</span>
+                    </div>
+                    <h2 class="h6 mb-1">Personal</h2>
+                    <p class="kpi-etiqueta mb-0">empleados</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card h-100 tarjeta-inicio kpi-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="kpi-icon"><i class="bi bi-receipt-cutoff"></i></span>
+                        <span class="kpi-valor" th:text="${totalPedidos}">0</span>
+                    </div>
+                    <h2 class="h6 mb-1">Pedidos</h2>
+                    <p class="kpi-etiqueta mb-0">pedidos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accesos directos por módulo -->
+    <h2 class="h5 seccion-titulo"><i class="bi bi-lightning-charge-fill text-sky me-2"></i>Accesos directos</h2>
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100 modulo-card">
+                <div class="card-body p-4">
+                    <h3 class="h6 modulo-titulo"><i class="bi bi-box-seam-fill"></i>Productos</h3>
+                    <p class="modulo-desc">Catálogo e inventario.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-dark btn-sm" th:href="@{/productos}"><i class="bi bi-list-ul"></i>Ver catálogo</a>
+                        <a class="btn btn-outline-dark btn-sm" sec:authorize="hasRole('ADMIN')" th:href="@{/productos/nuevo}"><i class="bi bi-plus-circle"></i>Nuevo</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100 modulo-card">
+                <div class="card-body p-4">
+                    <h3 class="h6 modulo-titulo"><i class="bi bi-people-fill"></i>Empleados</h3>
+                    <p class="modulo-desc">Personal y planilla.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-dark btn-sm" th:href="@{/empleados}"><i class="bi bi-person-lines-fill"></i>Ver empleados</a>
+                        <a class="btn btn-outline-dark btn-sm" sec:authorize="hasRole('ADMIN')" th:href="@{/empleados/nuevo}"><i class="bi bi-person-plus-fill"></i>Nuevo</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100 modulo-card">
+                <div class="card-body p-4">
+                    <h3 class="h6 modulo-titulo"><i class="bi bi-receipt"></i>Pedidos</h3>
+                    <p class="modulo-desc">Órdenes de clientes.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-dark btn-sm" th:href="@{/pedidos}"><i class="bi bi-card-list"></i>Ver pedidos</a>
+                        <a class="btn btn-outline-dark btn-sm" th:href="@{/pedidos/nuevo}"><i class="bi bi-cart-plus"></i>Nuevo pedido</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100 modulo-card">
+                <div class="card-body p-4">
+                    <h3 class="h6 modulo-titulo"><i class="bi bi-search"></i>Consultas</h3>
+                    <p class="modulo-desc">Filtros y resúmenes.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-dark btn-sm" th:href="@{/consultas/productos}"><i class="bi bi-funnel"></i>Por marca</a>
+                        <a class="btn btn-outline-dark btn-sm" th:href="@{/consultas/resumen}"><i class="bi bi-pie-chart"></i>Resumen</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100 modulo-card">
+                <div class="card-body p-4">
+                    <h3 class="h6 modulo-titulo"><i class="bi bi-file-earmark-bar-graph-fill"></i>Reportes</h3>
+                    <p class="modulo-desc">Exporta tu información.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-dark btn-sm" th:href="@{/reportes/excel}"><i class="bi bi-file-earmark-excel"></i>Excel</a>
+                        <a class="btn btn-outline-dark btn-sm" target="_blank" th:href="@{/reportes/pdf}"><i class="bi bi-file-earmark-pdf"></i>PDF</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100 modulo-card">
+                <div class="card-body p-4">
+                    <h3 class="h6 modulo-titulo"><i class="bi bi-diagram-3-fill"></i>Gateway B2B</h3>
+                    <p class="modulo-desc">API REST para clientes retail.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-dark btn-sm" th:href="@{/api-tester}"><i class="bi bi-diagram-3"></i>API REST</a>
+                        <a class="btn btn-outline-dark btn-sm" target="_blank" th:href="@{/api/productos}"><i class="bi bi-filetype-json"></i>JSON</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertas de reposición de stock -->
+    <section class="card monitoreo-stock" aria-labelledby="titulo-monitoreo">
+        <div class="monitoreo-cabecera">
+            <div>
+                <h2 class="h5 mb-1" id="titulo-monitoreo"><i class="bi bi-activity text-sky me-2"></i>Alertas de Reposición de Stock</h2>
+                <p class="subtitulo mb-0">Stock menor a <strong th:text="${umbralStock}">60</strong> unidades</p>
+            </div>
+            <span class="pill pill-stock-low" th:if="${!#lists.isEmpty(stockBajo)}">
+                <i class="bi bi-exclamation-triangle-fill"></i><span th:text="${#lists.size(stockBajo)}">0</span> alerta(s)
+            </span>
+            <span class="pill pill-stock-ok" th:if="${#lists.isEmpty(stockBajo)}"><i class="bi bi-check-circle-fill"></i>Inventario saludable</span>
+        </div>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(stockBajo)}">
+            <table class="table table-hover align-middle tabla-numerica">
+                <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Marca</th>
+                    <th class="num">Stock</th>
+                    <th>Reposición</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${stockBajo}">
+                    <td class="fw-semibold" th:text="${p.nombre}">Producto</td>
+                    <td th:text="${p.marca}">Marca</td>
+                    <td class="num"><span class="pill" th:classappend="${p.cantidad lt umbralCritico} ? 'pill-stock-critico' : 'pill-stock-low'" th:text="${p.cantidad}" th:title="${p.cantidad lt umbralCritico} ? 'Stock crítico' : 'Reponer pronto'">0</span></td>
+                    <td class="text-nowrap">
+                        <form class="reponer-form" sec:authorize="hasRole('ADMIN')" method="post"
+                              th:action="@{/productos/{id}/reponer(id=${p.id})}">
+                            <input type="number" name="unidades" class="form-control form-control-sm" min="1" max="100000"
+                                   value="100" required="required" aria-label="Unidades a reponer"
+                                   data-bs-toggle="tooltip" title="Unidades que ingresan al almacén"/>
+                            <button type="submit" class="btn btn-dark btn-sm" data-bs-toggle="tooltip" title="Registrar ingreso de stock">
+                                <i class="bi bi-box-arrow-in-down"></i>Reponer</button>
+                        </form>
+                        <a class="btn btn-outline-primary btn-sm" sec:authorize="!hasRole('ADMIN')"
+                           th:href="@{/productos/{id}(id=${p.id})}" data-bs-toggle="tooltip" title="Ver ficha para solicitar reposición">
+                            <i class="bi bi-eye"></i>Ver ficha</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="monitoreo-vacio" th:if="${#lists.isEmpty(stockBajo)}">
+            <i class="bi bi-shield-check"></i>Todos los productos superan el umbral de reposición.
+        </div>
+    </section>
+
+    </main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

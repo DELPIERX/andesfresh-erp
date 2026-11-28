@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body class="auth-body">
+
+<main class="auth-wrapper">
+    <div class="auth-inner">
+        <div class="card tarjeta-login">
+            <div class="auth-brand">
+                <span th:replace="~{fragments/layout :: logo(76)}"></span>
+                <h1 class="brand-name">Andes<span class="brand-name-fresh">Fresh</span></h1>
+                <div class="brand-sub">Agroexportación &amp; Distribución</div>
+                <p>ERP corporativo · Acceso restringido a personal autorizado</p>
+            </div>
+            <div class="card-body p-4 pt-3">
+                <div class="alert alert-danger" th:if="${param.error}"><i class="bi bi-exclamation-triangle-fill me-1"></i>Usuario o contraseña incorrectos.</div>
+                <div class="alert alert-info alert-cambio" th:if="${param.switch}"><i class="bi bi-arrow-left-right me-1"></i>Sesión cerrada correctamente. Ingrese las credenciales de la nueva cuenta para continuar.</div>
+                <div class="alert alert-success" th:if="${param.logout}"><i class="bi bi-check-circle-fill me-1"></i>Sesión cerrada correctamente.</div>
+                <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}">Mensaje</div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Usuario</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   required="required" autofocus="autofocus" placeholder="Ingrese su usuario"/>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" class="form-control" id="password" name="password"
+                                   required="required" placeholder="••••••••"/>
+                            <button type="button" class="btn btn-ojo" id="btnVerPassword" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar / ocultar contraseña"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="form-check consentimiento mb-3">
+                        <input class="form-check-input" type="checkbox" id="aceptaPrivacidad" name="aceptaPrivacidad" required="required"/>
+                        <label class="form-check-label" for="aceptaPrivacidad">
+                            Acepto el tratamiento de mis datos personales conforme a la Ley N.° 29733 (Ley de Protección de Datos Personales) y la Política de Privacidad de Andes Fresh S.A.C.
+                        </label>
+                        <a href="#" class="enlace-privacidad" data-bs-toggle="modal" data-bs-target="#modalPrivacidad"><i class="bi bi-file-earmark-text me-1"></i>Ver Política de Privacidad (Ley N.° 29733)</a>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100 py-2"><i class="bi bi-box-arrow-in-right"></i>Ingresar</button>
+                </form>
+                <p class="text-center small mt-3 mb-0">
+                    ¿No tiene cuenta? <a class="fw-semibold" th:href="@{/registro}">Regístrese aquí</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="auth-soporte">
+            <div class="soporte-linea"><i class="bi bi-headset"></i>Soporte Corporativo TI: <a href="mailto:mesa.ayuda@andesfresh.com.pe">mesa.ayuda@andesfresh.com.pe</a></div>
+            <div class="soporte-linea"><i class="bi bi-shield-check"></i>Acceso monitoreado bajo política ISO/IEC 27001</div>
+        </div>
+        <p class="auth-pie">© 2026 Andes Fresh S.A.C. — ERP v4.2</p>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: modalPrivacidad}"></div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    (function () {
+        var campo = document.getElementById('password');
+        var boton = document.getElementById('btnVerPassword');
+        if (!campo || !boton) { return; }
+        boton.addEventListener('click', function () {
+            var oculto = campo.type === 'password';
+            campo.type = oculto ? 'text' : 'password';
+            var icono = boton.querySelector('i');
+            icono.classList.toggle('bi-eye', !oculto);
+            icono.classList.toggle('bi-eye-slash', oculto);
+            boton.setAttribute('aria-pressed', oculto ? 'true' : 'false');
+            boton.setAttribute('aria-label', oculto ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        });
+    })();
+</script>
+
+</body>
+</html>

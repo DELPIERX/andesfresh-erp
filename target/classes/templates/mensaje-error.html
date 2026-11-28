@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="card estado-pagina estado-error">
+        <div class="card-body">
+            <div class="estado-icono"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <div class="estado-codigo mb-2">Aviso del sistema</div>
+            <h1 class="h3">Ha ocurrido un problema</h1>
+            <p class="text-muted mb-4" th:text="${mensaje}">Mensaje de error</p>
+            <a class="btn btn-dark" th:href="@{/inicio}"><i class="bi bi-house-door-fill"></i>Volver al inicio</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

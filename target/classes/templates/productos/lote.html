@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Carga masiva')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo"><span class="icono-titulo"><i class="bi bi-cloud-arrow-up-fill"></i></span>Carga masiva de productos</h1>
+            <p class="subtitulo">Complete las filas que necesite; las filas sin nombre se ignoran. Precio mayor que cero y cantidad igual o mayor que cero.</p>
+        </div>
+        <div class="acciones-rapidas">
+            <a class="btn btn-outline-dark btn-sm" th:href="@{/productos}"><i class="bi bi-arrow-left"></i>Volver al catálogo</a>
+        </div>
+    </div>
+
+    <div class="alert alert-danger" th:if="${error}"><i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="${error}">Error</span></div>
+
+    <form th:action="@{/productos/lote}" th:object="${lote}" method="post">
+        <div class="table-responsive mb-4">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>Nombre</th>
+                    <th>Marca</th>
+                    <th>Categoría</th>
+                    <th>Precio (S/)</th>
+                    <th>Cantidad</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p, fila : *{productos}">
+                    <td class="id-chip text-center" th:text="${fila.index + 1}">1</td>
+                    <td><input type="text" class="form-control" maxlength="80" placeholder="Nombre"
+                               th:field="*{productos[__${fila.index}__].nombre}"/></td>
+                    <td><input type="text" class="form-control" maxlength="60" placeholder="Marca"
+                               th:field="*{productos[__${fila.index}__].marca}"/></td>
+                    <td><input type="text" class="form-control" maxlength="60" placeholder="Categoría"
+                               th:field="*{productos[__${fila.index}__].categoria}"/></td>
+                    <td><input type="number" class="form-control" step="0.01" min="0"
+                               th:field="*{productos[__${fila.index}__].precio}"/></td>
+                    <td><input type="number" class="form-control" step="1" min="0"
+                               th:field="*{productos[__${fila.index}__].cantidad}"/></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-dark"><i class="bi bi-save"></i>Guardar lote</button>
+            <a class="btn btn-secondary" th:href="@{/productos}"><i class="bi bi-x-circle"></i>Cancelar</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

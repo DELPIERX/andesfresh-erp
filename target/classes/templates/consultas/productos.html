@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Consulta de productos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo"><span class="icono-titulo"><i class="bi bi-funnel-fill"></i></span>Consulta de productos</h1>
+            <p class="subtitulo">Filtre el catálogo por marca y categoría.</p>
+        </div>
+    </div>
+
+    <form class="barra-filtros row g-3 align-items-end" th:action="@{/consultas/productos}" method="get">
+        <div class="col-md-4">
+            <label for="marca" class="form-label">Marca</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-award"></i></span>
+                <select class="form-select" id="marca" name="marca">
+                    <option value="">Todas</option>
+                    <option th:each="m : ${marcas}" th:value="${m}" th:text="${m}"
+                            th:selected="${m == marcaSel}">Marca</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <label for="categoria" class="form-label">Categoría</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-collection"></i></span>
+                <select class="form-select" id="categoria" name="categoria">
+                    <option value="">Todas</option>
+                    <option th:each="c : ${categorias}" th:value="${c}" th:text="${c}"
+                            th:selected="${c == categoriaSel}">Categoría</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-dark"><i class="bi bi-search"></i>Buscar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/consultas/productos}"><i class="bi bi-arrow-counterclockwise"></i>Limpiar</a>
+        </div>
+    </form>
+
+    <p class="text-muted"><i class="bi bi-list-check me-1"></i><span class="fw-semibold" th:text="${#lists.size(productos)}">0</span> resultado(s)</p>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle tabla-numerica">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Marca</th>
+                <th>Categoría</th>
+                <th class="num">Precio (S/)</th>
+                <th class="num">Cantidad</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${productos}">
+                <td class="id-chip" th:text="${p.id}">1</td>
+                <td class="fw-semibold" th:text="${p.nombre}">Producto</td>
+                <td th:text="${p.marca}">Marca</td>
+                <td><span class="pill pill-cat" th:text="${p.categoria}">Categoría</span></td>
+                <td class="num precio" th:text="${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                <td class="num"><span class="pill" th:classappend="${p.cantidad > 50} ? 'pill-stock-ok' : 'pill-stock-low'" th:text="${p.cantidad}">0</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(productos)}">
+                <td colspan="6" class="text-center text-muted py-5"><i class="bi bi-search fs-3 d-block mb-2"></i>No hay productos con esos filtros.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

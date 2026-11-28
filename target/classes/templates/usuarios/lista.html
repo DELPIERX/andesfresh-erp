@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo"><span class="icono-titulo"><i class="bi bi-shield-lock-fill"></i></span>Usuarios del sistema</h1>
+            <p class="subtitulo">Las contraseñas se guardan como hash BCrypt; nunca en texto plano.</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Roles</th>
+                <th>Activo</th>
+                <th>Hash de la contraseña</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td class="id-chip" th:text="${u.id}">1</td>
+                <td class="fw-semibold"><i class="bi bi-person-circle me-2 text-sky"></i><span th:text="${u.username}">admin</span></td>
+                <td>
+                    <span class="pill pill-rol me-1" th:each="r : ${u.roles}" th:text="${r.nombre}">ADMIN</span>
+                </td>
+                <td><span class="pill" th:classappend="${u.activo} ? 'pill-si' : 'pill-no'" th:text="${u.activo} ? 'Sí' : 'No'">Sí</span></td>
+                <td class="hash-bcrypt" th:text="${u.password}">$2a$10$...</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(usuarios)}">
+                <td colspan="5" class="text-center text-muted py-5">No hay usuarios registrados.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{fragments/layout :: head('Empleados')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container contenido">
+    <div class="page-header">
+        <div>
+            <h1 class="titulo"><span class="icono-titulo"><i class="bi bi-people-fill"></i></span>Empleados</h1>
+            <p class="subtitulo">Directorio del personal de Andes Fresh S.A.C.</p>
+        </div>
+        <div class="acciones-rapidas">
+            <a class="btn btn-dark btn-sm" sec:authorize="hasRole('ADMIN')" th:href="@{/empleados/nuevo}" data-bs-toggle="tooltip" title="Registrar un nuevo empleado"><i class="bi bi-person-plus-fill"></i>Nuevo empleado</a>
+            <a class="btn btn-outline-dark btn-sm" th:href="@{/reportes/empleados/excel}" data-bs-toggle="tooltip" title="Exportar la planilla de empleados a Excel"><i class="bi bi-file-earmark-excel"></i>Excel</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${mensaje}"><i class="bi bi-check-circle-fill me-1"></i><span th:text="${mensaje}">Mensaje</span></div>
+    <div class="alert alert-danger" th:if="${error}"><i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="${error}">Error</span></div>
+
+    <div class="barra-busqueda">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="search" class="form-control" id="filtro-empleados" autocomplete="off"
+                   placeholder="Filtrar por nombre, cargo o dirección..." aria-label="Filtrar empleados"
+                   data-filtro-tabla="#tabla-empleados" data-filtro-aviso="#sin-resultados-empleados"/>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle tabla-numerica" id="tabla-empleados">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Empleado</th>
+                <th>Cargo</th>
+                <th>Fecha de ingreso</th>
+                <th class="num">Sueldo (S/)</th>
+                <th>Dirección</th>
+                <th sec:authorize="hasRole('ADMIN')">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${empleados}">
+                <td class="id-chip" th:text="${e.id}">1</td>
+                <td>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(e.nombres + ' ', 0, 1) + #strings.substring(e.apellidos + ' ', 0, 1))}">AB</span>
+                        <div>
+                            <div class="fw-semibold" th:text="${e.nombres}">Nombres</div>
+                            <div class="small text-muted" th:text="${e.apellidos}">Apellidos</div>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="pill pill-cargo" th:text="${e.cargo}">Cargo</span></td>
+                <td><i class="bi bi-calendar3 me-1 text-muted"></i><span th:text="${#temporals.format(e.fechaIngreso, 'dd/MM/yyyy')}">01/01/2024</span></td>
+                <td class="num"><span class="sueldo">S/ <span th:text="${#numbers.formatDecimal(e.sueldo, 1, 'COMMA', 2, 'POINT')}">0.00</span></span></td>
+                <td><i class="bi bi-geo-alt me-1 text-muted"></i><span th:text="${e.direccion}">Dirección</span></td>
+                <td class="text-nowrap" sec:authorize="hasRole('ADMIN')">
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/empleados/editar/{id}(id=${e.id})}" data-bs-toggle="tooltip" title="Editar datos del empleado"><i class="bi bi-pencil-square"></i>Editar</a>
+                    <form class="d-inline" method="post" th:action="@{/empleados/eliminar/{id}(id=${e.id})}"
+                          onsubmit="return confirm('¿Eliminar este empleado?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="Eliminar empleado"><i class="bi bi-trash"></i>Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(empleados)}" data-sin-datos="true">
+                <td colspan="7" class="text-center text-muted py-5"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No hay empleados registrados.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="sin-resultados" id="sin-resultados-empleados" hidden="hidden"><i class="bi bi-search"></i>Ningún empleado coincide con el filtro.</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/filtro-tabla.js}"></script>
+</body>
+</html>
